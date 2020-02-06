@@ -4,8 +4,8 @@
 
 ### [Home](https://github.com/VisionandCognition/NHP-BIDS/wiki)
 ### [Install](https://github.com/VisionandCognition/NHP-BIDS/wiki/Installation)
-### [Usage](https://github.com/VisionandCognition/NHP-BIDS/wiki/Running-the-pipeline)
-* ### [Steps](https://github.com/VisionandCognition/NHP-BIDS/wiki/Running-the-pipeline)
+### [Usage](https://github.com/VisionandCognition/NHP-BIDS/wiki/Usage)
+* ### [Steps](https://github.com/VisionandCognition/NHP-BIDS/wiki/Usage)
 * ### [Parallel preprocessing](https://github.com/VisionandCognition/NHP-BIDS/wiki/Parallel-preprocessing-on-LISA)
 
 <br/>    

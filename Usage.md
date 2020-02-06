@@ -13,8 +13,8 @@ Make sure you have the data in `Data_raw`. If you don't know how to do this, rea
 ## 1. Export your data to a BIDS structure
 Create a `copy-to-bids.sh` script in the `Data_raw/SUBJ/YYYYMMDD` folder, and run it.
    * Base this script on an already existing script from a previous run or simply use the template `NHP-BIDS\code\copy-to-bids_template.sh`.
-   * If you have trouble matching imaging data to log-files (e.g., because something went wrong with the filenames) you can either check your written notes notes, or you need can try matching up the AcquisitionTime (in the json files, created by dcm2niix) with the behavioral timestamps. If there are no json available you can (re)create them with `dcm2niix -b o -o <outputfolder> <location of dicom images>/*`. In addition, the json in the behavioral log folder can tell you under what run number the behavioral session was logged. If you did everything correctly, this should match the run number in the scan's filename.
-<br/>  
+   * If you have trouble matching imaging data to log-files (e.g., because something went wrong with the filenames) you can either check your written notes notes, or you need can try matching up the AcquisitionTime (in the json files, created by dcm2niix) with the behavioral timestamps. If there are no json available you can (re)create them with `dcm2niix -b o -o <outputfolder> <location of dicom images>/*`. In addition, the json in the behavioral log folder can tell you under what run number the behavioral session was logged. If you did everything correctly, this should match the run number in the scan's filename.    
+<br/>
 
 ## 2. Create a csv-file that specifies what to analyze    
 Create or modify a csv file that lists the *subject, session*, *run*, and *datatype* to process (see `SubSesRun.csv` for an example of how to format this). You can also specify a reference subject (*refsubject*), but this won't be used until the pre-processing step. The csv files can be kept in the csv directory.     

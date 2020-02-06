@@ -1,0 +1,6 @@
+![rhesusbrain](https://photos.app.goo.gl/1W8UBdffyTT3BMBy7)
+* [Home](https://github.com/VisionandCognition/NHP-BIDS/wiki)
+* [Installation](https://github.com/VisionandCognition/NHP-BIDS/wiki/Installation)
+* [Usage](https://github.com/VisionandCognition/NHP-BIDS/wiki/Running-the-pipeline)
+    * [Steps](https://github.com/VisionandCognition/NHP-BIDS/wiki/Running-the-pipeline)
+    * [Parallel preprocessing](https://github.com/VisionandCognition/NHP-BIDS/wiki/Parallel-preprocessing-on-LISA)

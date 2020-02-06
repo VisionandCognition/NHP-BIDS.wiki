@@ -7,7 +7,7 @@ For option 2 (which is recommended, because it is faster), you need to employ th
 #### Arguments/flags    
 * `--csv` The original csv-file defining multiple runs.    
 * `--subses` A string marker used to create subfolders. Strongly recommended to use `<sub><sess>`, so e.g. `Eddy20191212`.   
-* `--no-warp` Include this flag to prevent running the `bids_warp2nmt_workflow.py` as well. Omit it and the warp will be done.   
+* `--no-warp` Include this flag to prevent running the `bids_warp2nmt_workflow.py` as well. Omit it (recommended) and the warp will be done.  
 
 #### Procedure    
 * The script will read the original csv-file and parse it.    

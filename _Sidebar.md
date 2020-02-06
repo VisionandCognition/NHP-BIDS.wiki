@@ -1,4 +1,5 @@
-![rhesusbrain](https://photos.app.goo.gl/1W8UBdffyTT3BMBy7)
+<img src="https://bit.ly/2H4DGRC" width="250">    
+
 * [Home](https://github.com/VisionandCognition/NHP-BIDS/wiki)
 * [Installation](https://github.com/VisionandCognition/NHP-BIDS/wiki/Installation)
 * [Usage](https://github.com/VisionandCognition/NHP-BIDS/wiki/Running-the-pipeline)

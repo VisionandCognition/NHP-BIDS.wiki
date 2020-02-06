@@ -1,4 +1,7 @@
 <img src="https://bit.ly/2H4DGRC" width="250">    
+<br/>    
+
+***       
 
 * [Home](https://github.com/VisionandCognition/NHP-BIDS/wiki)
 * [Installation](https://github.com/VisionandCognition/NHP-BIDS/wiki/Installation)

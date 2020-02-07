@@ -1,19 +1,22 @@
 ## Intro    
 For all steps, you can specify what data to process using csv-files. See `NHP-BIDS/csv/SubSesRun.csv` for an example.   
 <br/>
-All steps can in principle also be run on the SurfSara LISA cluster. If you want to do that, you should create a job-file to work with the batch scheduler (see https://userinfo.surfsara.nl/systems/lisa/user-guide/creating-and-running-jobs). The precise names and subfolder location of job-files are optional, but it should be a bash script. A template can be found in `NHP-BIDS/code/lisa/template_SLURM.sh`.
+Most steps can in principle also be run on the SurfSara LISA cluster. If you want to do that, you should create a job-file to work with the batch scheduler (see https://userinfo.surfsara.nl/systems/lisa/user-guide/creating-and-running-jobs). The precise names and subfolder location of job-files are optional, but it should be a bash script. A template can be found in `NHP-BIDS/code/lisa/template_SLURM.sh`.
 <br/>     
 For all steps below, we specify how you would run each processing step on the cluster, but a single job-file can also contain all these steps together in a sequence so that everything runs serially (make sure you reserve enough computing time in your jobs-script!)     
 <br/>  
 
 ## Preparation
-Make sure you have the data in `Data_raw`. If you don't know how to do this, read the instructions here: https://github.com/VisionandCognition/NHP-Process-MRI/blob/master/docs/NHP_fMRI_Pipeline.md   
+Make sure you have the data in a `Data_raw` folder. If you don't know how to do this, you can find some (older) instructions here: https://github.com/VisionandCognition/NHP-Process-MRI/blob/master/docs/NHP_fMRI_Pipeline.md, but the precise method tends to change a bit because it adapts to the most current Spinoza Center data-server solution. At the NIN, Chris will most likely take care of this export of the data from the scanner and stimulus & eye-tracker computers, but right now (20200201) the workflow is: 
+1) create a `Data_raw/<SUBJECT>/<YYYYMMDD>` folder and make subfolders `MRI`, `Behavior`,and `Eye`.    
+2) copy the eye-log and behavioral-logs to their respective folders.   
+3) copy the `.nii.gz` and corresponding `.json` files to the `MRI` folder. At the moment the dicom to nifti conversion is done on the SC Flywheel data server and you can download all files directly. Alternatively, you can download just the dicom files (e.g., from the SC ftp server) and do the dicom to nifti conversion yourself. In that case, use the `dcm2niix` tool and also export the json file: `dcm2nnix -o <outputfolder> -b y <dicomfolder>`. 
 <br/>  
 
 ## 1. Export your data to a BIDS structure
-Create a `copy-to-bids.sh` script in the `Data_raw/SUBJ/YYYYMMDD` folder, and run it.
+Create a `copy-to-bids.sh` script in the `Data_raw/<SUBJECT>/<YYYYMMDD>` folder, and run it.
    * Base this script on an already existing script from a previous run or simply use the template `NHP-BIDS\code\copy-to-bids_template.sh`.
-   * If you have trouble matching imaging data to log-files (e.g., because something went wrong with the filenames) you can either check your written notes notes, or you need can try matching up the AcquisitionTime (in the json files, created by dcm2niix) with the behavioral timestamps. If there are no json available you can (re)create them with `dcm2niix -b o -o <outputfolder> <location of dicom images>/*`. In addition, the json in the behavioral log folder can tell you under what run number the behavioral session was logged. If you did everything correctly, this should match the run number in the scan's filename.    
+   * If you have trouble matching imaging data to log-files (e.g., because something went wrong with the filenames) you can either check your written notes, or (more reliably) you need to match up the AcquisitionTime (in the json files, created by dcm2niix) with the behavioral timestamps. If there are no json available you can (re)create them with `dcm2niix -b y -o <outputfolder> <location of dicom images>`. In addition, the json in the behavioral log folder can tell you under what run number the behavioral session was logged. If you did everything correctly, this should match the run number in the scan's filename.    
 <br/>
 
 ## 2. Create a csv-file that specifies what to analyze    

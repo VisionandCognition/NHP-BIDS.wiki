@@ -1,4 +1,4 @@
-<img src="https://bit.ly/3720koj" width="250">    
+<img src="https://github.com/VisionandCognition/NHP-BIDS/blob/master/wiki/images/rhesusbrain.png" width="250">    
 
 ***       
 

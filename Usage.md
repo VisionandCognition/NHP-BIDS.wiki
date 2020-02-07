@@ -55,11 +55,9 @@ Run `./code/bids_resample_hires_isotropic_workflow.py` if you also want the high
 <br/>  
 
 ## 5. Preprocessing (motion correction, fwhm smoothing, etc)     
-Run `./code/bids_preprocessing_workflow.py`. 
-* This workflow does non-linear slice-by-slice alignment to a functional reference and performs motion correction.    
-* Motion correction will be performed slice-by-slice and as a volume. Data is nonlinearly registered to reference volumes that are located in `NHP-BIDS/manual-masks/sub-<subject>/`.    
-**NB!** If you undistort (fieldmap) the reference images in `manual-masks`, the nonlinear registration will essentially do the undistortion on all the other volumes for you.
-* This workflow requires references (& warps) for each subject, saved in subject-specific folders in `manual-masks`. If you work with a new subject, you should create such a folder. In that case you should follow the filename pattern of the existing references and only replace the subject name.    
+This workflow `./code/bids_preprocessing_workflow.py` does non-linear slice-by-slice alignment, alignment to a functional reference, performs motion correction, and some filtering and smoothing.    
+* Data is nonlinearly registered to reference volumes that are located in `NHP-BIDS/manual-masks/sub-<subject>/`. **NB!** If you use the undistorted (based on fieldmap) reference images in `manual-masks`, the nonlinear registration will essentially do the undistortion on all the other volumes for you automatically.
+* This workflow requires references (& warps) for each subject, saved in subject-specific folders in `manual-masks`. If you work with a new subject, you should create such a folder. In that case you should follow the filename pattern of the existing references and only replace the subject name. The manual-mask files are too large to maintain in the repo, but they can be found on the `VS02` server and on [Dropbox](https://www.dropbox.com/sh/k3nr63t5blcp0om/AACaJvAsNZ8OJX62aFj4FkzKa?dl=0), including Jupyter notebooks with shell code that can guide you through the creation process.      
 #### Arguments/flags    
 * The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above.  
 * In this workflow you can add an `refsubject` column to the csv file. The workflow will interpret this column as identifier for which reference folder to use (default is the one named sub-<SUBJECT>). When the column is omitted, the workflow looks for reference files in the default folder. This can be useful if, for some reason, an animal should be registered against another reference later on (e.g., after reimplantation of a head-post). When used, `refsubject` will have to be specified for *each* row of the csv file (but you can simply repeat the `subject` entry if you want to use the default for some runs).  
@@ -69,7 +67,7 @@ Run `./code/bids_preprocessing_workflow.py`.
 #### LISA (SurfSara)    
 * Log on to `lisa.surfsara.nl`, go to your `NHP-BIDS` directory and run `sbatch ./code/lisa/preproc/<preprocess_script.sh>`.    
 **NB!** It is possible (though rare) that the workflow crashes with a messsage that starts with `RuntimeError: Command: convert_xfm -omat ....` This is an FSL bug in which a flirt operation creates a hexadecimal matrix file instead of a decimal one. You can fix this with the script `./helper_scripts/hex2dec.sh` and re-run the workflow.    
-* There's an alternative way of doing this on the cluster. If you run things as above, the slice-by-slice alignment will be parallel but the different runs are processed serially. If you want to also do the runs in parallel (making things a lot faster, but requiring more nodes on the cluster) you can use the script `bids_preprocessing_parallel_runs.py`. Instructions on how to use it can be found here: [Parallel preprocessing on LISA](https://github.com/VisionandCognition/NHP-BIDS/wiki/Parallel-preprocessing-on-LISA)
+* There's an alternative way of doing this on the cluster. If you run things as above, the slice-by-slice alignment will be parallel but the different runs are processed serially. If you want to also do the runs in parallel (making things a lot faster, but requiring more nodes on the cluster) you can use the script `bids_preprocessing_parallel_runs.py`. Instructions on how to use it can be found under [Parallel preprocessing on LISA](https://github.com/VisionandCognition/NHP-BIDS/wiki/Parallel-preprocessing-on-LISA). Due to the significant speed increase, this is the preferred method.
 <br/>  
 
 ## 6. Warp to template space    
@@ -80,7 +78,7 @@ This workflow (`./code/bids_warp2nmt_workflow.py`) warps the preprocessed `highp
 * example: `clear && ./code/bids_warp2nmt_workflow.py --csv ./csv/warp2nmt/<SubSesRun.csv> |& tee ./logs/log-warp2nmt.txt`
 #### LISA (SurfSara)    
 * Log on to `lisa.surfsara.nl`, go to `NHP-BIDS` directory and run `sbatch ./code/lisa/warp2nmt/<SCRIPTNAME>.sh`. A command like the above should be part of the job-file.     
-* You can include this step in the fully parallel preprocessing (recommended) with the script `bids_preprocessing_parallel_runs.py`. Instructions on how to use it can be found here: [Parallel preprocessing on LISA](https://github.com/VisionandCognition/NHP-BIDS/wiki/Parallel-preprocessing-on-LISA)
+* You can include this step in the fully parallel preprocessing (recommended) with the script `bids_preprocessing_parallel_runs.py`. Instructions on how to use it can be found in the section [Parallel preprocessing on LISA](https://github.com/VisionandCognition/NHP-BIDS/wiki/Parallel-preprocessing-on-LISA).
 <br/>  
 
 ## 7. Fitting a model / Statistics    

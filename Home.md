@@ -1,5 +1,3 @@
-## Welcome to the NHP-BIDS wiki
-
 This pipeline uses NiPype to organize and process NHP-MRI data in accordance with [BIDS](http://bids.neuroimaging.io).     
 For questions and comments, please contact Chris Klink: c.klink@nin.knaw.nl
 

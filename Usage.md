@@ -93,4 +93,8 @@ This workflow (`./code/bids_modelfit_workflow.py`) performs a GLM analysis on th
 * The `--fwhm` and `--HighPass` flags are optional to specify spatial smoothing (mm) and a high-pass filter (s). If not specified, they will be 2.0 mm and 50 s respectively.     
    * example: `clear && ./code/bids_modelfit_workflow.py --csv ./csv/checkerboard-ct-mapping.csv --contrasts ctcheckerboard |& tee ./logs/log-modelfit.txt` or `clear && ./code/bids_modelfit_workflow.py --csv ./csv/checkerboard-ct-mapping.csv  --contrasts ctcheckerboard --hrf ./code/hrf/custom-hrf.txt --resultfld my_unique_output |& tee ./logs/log-modelfit.txt`
 #### LISA (SurfSara)    
-* Log on to `lisa.surfsara.nl`, go to `NHP-BIDS` directory, and run `sbatch ./code/lisa/modelfit/<modelfit_script.sh>`.
+* Log on to `lisa.surfsara.nl`, go to `NHP-BIDS` directory, and run `sbatch ./code/lisa/modelfit/<modelfit_script.sh>`.    
+<br/>
+
+## 8. Visualisation of results   
+In general, it is good practice to script your visualisation steps for reproducibility (and speed). WE recommend doing this in project-specific github-repositories that house Jupyter notebooks for different visualisation tasks. If you ran the modelfit on warped data, the results will already be in the common template space and you can display it on both the NMT volume, and the corresponding surfaces. You can find all of these on the `VS02` server. ALternatively you may want to display results on the individual anatomy and/or surfaces. In that case, you either use the `manual-mask` anatomicals, or have a look at our [NHP-Freesurfer](https://github.com/VisionandCognition/NHP-Freesurfer) repository with Jupyter notebooks explain how to generate the surfaces from the individual monkey anatomical scans and project statistical result to the surface.

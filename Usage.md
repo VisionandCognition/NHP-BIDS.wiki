@@ -22,7 +22,7 @@ Create a `copy-to-bids.sh` script in the `Data_raw/<SUBJECT>/<YYYYMMDD>` folder,
 ## 2. Create a csv-file that specifies what to analyze    
 Create or modify a csv file that lists the *subject, session*, *run*, and *datatype* to process (see `SubSesRun.csv` for an example of how to format this). You can also specify a reference subject (*refsubject*), but this won't be used until the pre-processing step. The csv files can be kept in the csv directory.     
 
-**NB!** In all workflows except for `bids_minimal_processing`, the *run* column specifies which functional runs will be processed. In `bids_minimal_processing`, all image files are processed and the *run* column specifies which eventlog csv files will be processed.    
+**NB!** In all workflows except for `bids_minimal_processing`, the *run* column specifies which functional runs will be processed. In `bids_minimal_processing`, all image files are processed and the *run* column specifies which eventlog csv files will be processed. In most cases, you don't need to worry about this since as long as the log-csv for a run is properly created (something to keep in mind when programming new experiments) the definition will be the same and csv files will need to be processed for all existing runs.    
 <br/>  
 
 ## 3. Minimal preprocessing    

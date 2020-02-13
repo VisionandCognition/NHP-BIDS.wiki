@@ -7,7 +7,7 @@ For all steps below, we specify how you would run each processing step on the cl
 <br/>  
 
 ## Preparation
-Make sure you have the data in a `Data_raw` folder. If you don't know how to do this, you can find some (older) instructions here: https://github.com/VisionandCognition/NHP-Process-MRI/blob/master/docs/NHP_fMRI_Pipeline.md, but the precise method tends to change a bit because it adapts to the most current Spinoza Center data-server solution. At the NIN, Chris Klink (c.klink@nin.knaw.nl) will most likely take care of this export of the data from the scanner and stimulus & eye-tracker computers, but right now (20200201) the workflow is: 
+Make sure you have the data in a `Data_raw` folder. The precise method to do this tends to change a bit because it adapts to the most current Spinoza Center data-server solution. At the NIN, Chris Klink (c.klink@nin.knaw.nl) will most likely take care of this export of the data from the scanner and stimulus & eye-tracker computers, but right now (20200201) the workflow is: 
 1) create a `Data_raw/<SUBJECT>/<YYYYMMDD>` folder and make subfolders `MRI`, `Behavior`,and `Eye`.    
 2) copy the eye-log and behavioral-logs to their respective folders.   
 3) copy the `.nii.gz` and corresponding `.json` files to the `MRI` folder. At the moment the dicom to nifti conversion is done on the SC Flywheel data server and you can download all files directly. Alternatively, you can download just the dicom files (e.g., from the SC ftp server) and do the dicom to nifti conversion yourself. In that case, use the `dcm2niix` tool and also export the json file: `dcm2nnix -o <outputfolder> -b y <dicomfolder>`. 

@@ -13,4 +13,4 @@ For option 2 (which is recommended, because it is faster), you need to employ th
 * The script will read the original csv-file and parse it.    
 * For each unique run in the csv-file, it creates a new csv-file that specifies only that run.    
 * A companion job-file is also created for each single-run csv-file and made executable (note that we reserve **10h** for each job, which should be more than enough).
-* The script then schedules all jobs into SLURM so they can be executed.
+* The script then schedules all jobs into SLURM so they can be executed in parallel. Depending on wait time on the cluster, this might get your entire preprocessing done in <6h.

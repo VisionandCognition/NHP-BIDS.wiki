@@ -2,7 +2,7 @@ On the LISA cluster, you can run the preprocessing in (at least) 2 ways:
 1. Slice-by-slice alignment in parallel, runs in series.
 2. Slice-by-slice alignment and runs bot in parallel.
 
-For option 2 (which is recommended, because it is faster), you need to employ the `bids_preproc_parallel_runs.py` script that is located in `NHP-BIDS/code/subcode` from within your main job-file. The script takes the following input arguments.
+For option 2 (which is recommended, because it is faster), you need to employ the `bids_preproc_parallel_runs.py` script that is located in `NHP-BIDS/code/subcode`. You can do this is part of another job file (e.g., to execute multiple steps at once) or interactively to avoid having to wait in queue twice. This script in itself will be fast and brief, but it creates jobs that will go into the queue and are ubject to SLURM scheduling rules. The script takes the following input arguments:      
 
 #### Arguments/flags    
 * `--csv` The original csv-file defining multiple runs.    

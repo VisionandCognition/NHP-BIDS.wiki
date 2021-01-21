@@ -1,7 +1,9 @@
 The pipeline works with **python3** (we suggest using **(ana)conda** (https://www.anaconda.com/) to set-up a dedicated environment
 and requires:
 * **nipype** (>=1.0.1dev) (`pip install https://github.com/nipy/nipype/archive/master.zip`)
-* **pandas** 
+* **niflow** necessary with later `nipype` versions (`pip install niflow-nipype1-workflows`)
+* **pandas**
+* **numpy** 
 * **FSL** (>=5.0.1)
 * **Freesurfer** (>=5.3.0)
 * **AFNI** (>=2011_12_21_1014)

@@ -29,15 +29,12 @@ export PYTHONPATH="/home/<username>/NHP-BIDS/code:$PYTHONPATH"
     $ ln -s /project/cortalg/NHP-BIDS/sourcedata ~/NHP-BIDS/sourcedata
     $ ln -s /project/cortalg/NHP-BIDS/derivatives/ ~/NHP-BIDS/derivatives
     $ ln -s /project/cortalg/NHP-BIDS/workingdirs ~/NHP-BIDS/
-    $ ln -s /project/cortalg/NHP-BIDS/manual-masks ~/NHP-BIDS/
-    $ ln -s /project/cortalg/NHP-BIDS/scratch ~/NHP-BIDS/
-    $ ln -s /project/cortalg/NHP-BIDS/sub-eddy ~/NHP-BIDS/
-    $ ln -s /project/cortalg/NHP-BIDS/sub-danny ~/NHP-BIDS/
-    $ ln -s /project/cortalg/NHP-BIDS/sub-<MONKEY> ~/NHP-BIDS/ # add more monkeys when necessary
+    $ ln -s /project/cortalg/NHP-BIDS/reference-vols ~/NHP-BIDS/
+    $ ln -s /project/cortalg/NHP-BIDS/sub-<MONKEY> ~/NHP-BIDS/ # add subject as necessary
 
-(We suggest using a bash-script for clean initialization.)    
+(We suggest using a bash-script for clean initialization. See `helper_scripts`)    
 
-You should also make new files accessible to all 'cortalg' group members by adding this to ``~.bashrc`` :
+You (as a NIN-V&C member) should also make new files accessible to all 'cortalg' group members by adding this to ``~.bashrc`` :
 
 ```
 umask u+rwx g+rwx

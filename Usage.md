@@ -1,7 +1,7 @@
 ## Intro    
 For all steps, you can specify what data to process using csv-files. See `NHP-BIDS/csv/SubSesRun.csv` for an example.   
 <br/>
-Most steps can in principle also be run on the SurfSara LISA cluster. If you want to do that, you should create a job-file to work with the batch scheduler (see https://bit.ly/3bytuPn). The precise names and subfolder location of job-files are optional, but it should be a bash script. A template can be found in `NHP-BIDS/code/lisa/template_SLURM.sh`.
+Most steps can in principle also be run on the SurfSara LISA cluster. If you want to do that, you should create a job-file to work with the batch scheduler (see [documentation](https://bit.ly/3bytuPn)). The precise names and subfolder location of job-files are optional, but it should be a bash script. A template can be found in `NHP-BIDS/code/lisa/template_SLURM.sh`.
 <br/>     
 For all steps below, we specify how you would run each processing step on the cluster, but a single job-file can also contain all these steps together in a sequence so that everything runs serially (make sure you reserve enough computing time in your jobs-script!)     
 <br/>  
@@ -16,17 +16,17 @@ Make sure you have the data in a `Data_raw` folder. The precise method to do thi
 ## 1. Export your data to a BIDS structure
 Create a `copy-to-bids.sh` script in the `Data_raw/<SUBJECT>/<YYYYMMDD>` folder, and run it.
    * Base this script on an already existing script from a previous run or simply use the template `NHP-BIDS\code\copy-to-bids_template.sh`.
-   * If you have trouble matching imaging data to log-files (e.g., because something went wrong with the filenames) you can either check your written notes, or (more reliably) you need to match up the AcquisitionTime (in the json files, created by dcm2niix) with the behavioral timestamps. If there are no json available you can (re)create them with `dcm2niix -b y -o <outputfolder> <location of dicom images>`. In addition, the json in the behavioral log folder can tell you under what run number the behavioral session was logged. If you did everything correctly, this should match the run number in the scan's filename.    
+   * If you have trouble matching imaging data to log-files (e.g., because something went wrong with the filenames) you can either check your written notes, or (more reliably) you need to match up the AcquisitionTime (in the json files, created by dcm2niix) with the behavioral timestamps. If there are no json-files available you can (re)create them with `dcm2niix -b y -o <outputfolder> <location of dicom images>`. In addition, the json in the behavioral log folder can tell you under what run number the behavioral session was logged. If you did everything correctly, this should match the run number in the scan's filename. If none of this works, you're out of luck and should log things better next time.    
 <br/>
 
 ## 2. Create a csv-file that specifies what to analyze    
 Create or modify a csv file that lists the *subject, session*, *run*, and *datatype* to process (see `SubSesRun.csv` for an example of how to format this). You can also specify a reference subject (*refsubject*), but this won't be used until the pre-processing step. The csv files can be kept in the csv directory.     
 
-**NB!** In all workflows except for `bids_minimal_processing`, the *run* column specifies which functional runs will be processed. In `bids_minimal_processing`, all image files are processed and the *run* column specifies which eventlog csv files will be processed. In most cases, you don't need to worry about this since as long as the log-csv for a run is properly created (something to keep in mind when programming new experiments) the definition will be the same and csv files will need to be processed for all existing runs.    
+**NB!** In all workflows except for `bids_minimal_processing`, the *run* column specifies which functional runs will be processed. In `bids_minimal_processing`, all image files are processed by default and the *run* column specifies which eventlog csv files will be processed. In most cases, you don't need to worry about this since as long as the log-csv for a run is properly created (something to keep in mind when programming new experiments with [Tracker](https://github.com/VisionandCognition/Tracker-MRI)) the definition will be the same and csv files will need to be processed for all existing runs anyway.    
 <br/>  
 
 ## 3. Minimal preprocessing    
-This workflow will reorient the animal data from sphinx position to regular position so that the axis are correct and show up nicely in viewers like `fsleyes`. Run `./code/bids_minimal_preprocessing.py` from your NHP-BIDS root directory (this file also has instructions in the file header).
+This workflow will reorient the animal data from sphinx position to regular position so that the axes are correct and show up nicely in viewers like `fsleyes`. Run `./code/bids_minimal_preprocessing.py` from your NHP-BIDS root directory (this file also has instructions in the file header).
 #### Arguments/flags    
 * The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above.    
 * The `--ignore_events` flag causes the workflow to skip processing the eventlog csv files for all runs. If this flag is not used, the event-logs will be processed for all runs specified in the csv file.
@@ -54,7 +54,18 @@ Run `./code/bids_resample_hires_isotropic_workflow.py` if you also want the high
 * Log on to `lisa.surfsara.nl`, go to your `NHP-BIDS` directory, and run `sbatch ./code/isoresample/<isoresample_hires_script.sh>`.    
 <br/>  
 
-## 5. Preprocessing (motion correction, fwhm smoothing, etc)     
+## 5. Distortion correction of functional scans using opposite phase-encoding directions    
+This workflow `./code/bids_undistort_workflow.py` takes the 'topup' scans from the `fmap` directory for each functional run and undistorts the epi's by calculating the `halfway` non-linear warp between subsequent scans with opposite phase-encoding direction. The appropriate warp is then applied to the functional run to facilitate alignment.         
+* This workflow requires the opposite phase-encoding files to exist and will fail if they don't exist.    
+#### Arguments/flags    
+* The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above.    
+* example: `clear && ./code/bids_undistort_workflow.py --csv ./csv/<SubSesRun.csv> |& tee ./logs/log-undistort.txt`
+#### LISA (SurfSara)    
+* Log on to `lisa.surfsara.nl`, go to your `NHP-BIDS` directory, and run `sbatch ./code/undistort/<undistort_script.sh>`.    
+<br/>   
+
+
+## 6. Preprocessing (motion correction, fwhm smoothing, etc)     
 This workflow `./code/bids_preprocessing_workflow.py` does non-linear slice-by-slice alignment, alignment to a functional reference, performs motion correction, and some filtering and smoothing.    
 * Data is nonlinearly registered to reference volumes that are located in `NHP-BIDS/manual-masks/sub-<subject>/`. **NB!** If you use the undistorted (based on fieldmap) reference images in `manual-masks`, the nonlinear registration will essentially do the undistortion on all the other volumes for you automatically.
 * This workflow requires references (& warps) for each subject, saved in subject-specific folders in `manual-masks`. If you work with a new subject, you should create such a folder. In that case you should follow the filename pattern of the existing references and only replace the subject name. The manual-mask files are too large to maintain in the repo, but they can be found on the `VS02` server and on [Dropbox](https://www.dropbox.com/sh/k3nr63t5blcp0om/AACaJvAsNZ8OJX62aFj4FkzKa?dl=0), including Jupyter notebooks with shell code that can guide you through the creation process.      
@@ -62,6 +73,7 @@ This workflow `./code/bids_preprocessing_workflow.py` does non-linear slice-by-s
 * The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above.  
 * In this workflow you can add an `refsubject` column to the csv file. The workflow will interpret this column as identifier for which reference folder to use (default is the one named sub-<SUBJECT>). When the column is omitted, the workflow looks for reference files in the default folder. This can be useful if, for some reason, an animal should be registered against another reference later on (e.g., after reimplantation of a head-post). When used as a header, `refsubject` will have to be specified for *each* row of the csv file (but you can simply repeat the `subject` entry if you want to use the default for some runs).  
 **NB!** The `refsubject` argument specifies which manual-mask *folder* to get references from. The actual files in this folder should still belong to correct subject and be named appropriately. Example, you can preprocess files for subject A with `manual-masks/sub-A/func/sub-A_ref_etc.nii.gz` and `manual-masks/sub-A_alternative/func/sub-A_ref_etc.nii.gz`, but not with `manual-masks/sub-A_alternative/func/sub-B_ref_etc.nii.gz`. 
+* The `--undistort` flag indicates whether to use the undistorted functional runs (default=True) or the ones without undistortion.         
 * The `--fwhm` and `--HighPass` flags are optional to specify spatial smoothing (mm) and a high-pass filter (s). If not specified, they will be 2.0 mm and 50 s respectively.  
 * example: `clear && ./code/bids_preprocessing_workflow.py --csv ./csv/<SubSesRun.csv> |& tee ./logs/log-preproc.txt`
 #### LISA (SurfSara)    
@@ -70,16 +82,18 @@ This workflow `./code/bids_preprocessing_workflow.py` does non-linear slice-by-s
 * There's an alternative way of doing this on the cluster. If you run things as above, the slice-by-slice alignment will be parallel but the different runs are processed serially. If you want to also do the runs in parallel (making things a lot faster, but requiring more nodes on the cluster) you can use the script `bids_preprocessing_parallel_runs.py`. Instructions on how to use it can be found under [Parallel preprocessing on LISA](https://github.com/VisionandCognition/NHP-BIDS/wiki/Parallel-preprocessing-on-LISA). Due to the significant speed increase, this is the preferred method.
 <br/>  
 
-## 6. Second motion outlier detection         
+## 7. Second motion outlier detection         
 The motion outlier detection that is part of `bids_preprocessing_workflow.py` is based on nipype's `rapidart` algorithm. In our experience, this is sometimes not strict enough. This workflow `bids_fslmotionoutliers_workflow.py` uses an additional step of FSL's motion outlier detection on the motion corrected time-series and creates merged outlier files that can be used as alternative stricter outlier files when performing statistical analysis. Of course, this means that preprocessing will already have to have been done on any files selected for this workflow. It will output additional files to the `./derivatives/featpreproc/motion_outliers` folder containing the FSL confound matrices and a text file of merged identified confound volume indeces in AFNI style. This allows easy usage in later processing phases. 
 #### Arguments/flags    
-* The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above.
+* The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above.    
+* The `--undistort` flag indicates whether to use the undistorted functional runs (default=True) or the ones without undistortion.         
 <br/>  
 
-## 7. Warp to template space    
+## 8. Warp to template space    
 This workflow (`./code/bids_warp2nmt_workflow.py`) warps the preprocessed `highpassed_files` to the common `NMT` space to facilitate statistical inferences in a common space. The relevant warps are pre-calculated and stored in the `manual-masks` folder. 
 #### Arguments/flags
 * The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above.  
+* The `--undistort` flag indicates whether to use the undistorted functional runs (default=True) or the ones without undistortion.         
 * Here you can again specify a *refsubject* column in the csv.
 * example: `clear && ./code/bids_warp2nmt_workflow.py --csv ./csv/warp2nmt/<SubSesRun.csv> |& tee ./logs/log-warp2nmt.txt`
 #### LISA (SurfSara)    
@@ -87,11 +101,12 @@ This workflow (`./code/bids_warp2nmt_workflow.py`) warps the preprocessed `highp
 * You can include this step in the fully parallel preprocessing (recommended) with the script `bids_preprocessing_parallel_runs.py`. Instructions on how to use it can be found in the section [Parallel preprocessing on LISA](https://github.com/VisionandCognition/NHP-BIDS/wiki/Parallel-preprocessing-on-LISA).
 <br/>  
 
-## 8a. Fitting a model / Statistics: Level1 analysis    
+## 9a. Fitting a model / Statistics: Level1 analysis    
 The level1 analysis in `bids_modelfit_level1_workflow.py` performs a GLM analysis on the preprocessed data of individual runs and outputs statistical results to `./derivatives/modelfit/<contrast>/<registration_space>/level1/mo-<motion_outlier_type>`.       
 **NB!** All files in the model-fit are expected to be motion corrected and registered to the same reference space!! One way to do get everything to register motion corrected files to a standard space first using the `bids_warp2nmt_workflow.py` workflow. 
 #### Arguments/flags
 * The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above. Here you can again specify a *refsubject* column in the csv. Make sure this is done correctly as it determines which brainmask file will be used in the analysis.
+* The `--undistort` flag indicates whether to use the undistorted functional runs (default=True) or the ones without undistortion.         
 * The `--contrasts` flag is mandatory and depends on the experiment. In `code/contrasts/` there are python modules for each set of contrasts. If you want to use the contrasts defined in `ctcheckerboard.py`, for example, pass `ctcheckerboard` as the value for the `--contrasts` parameter. If you create your own contrasts, you just need your function to define the variable named `contrasts`. Since the code assumes that this will be a python module name, you cannot use dashes or spaces in the name.
 * The optional argument `--RegSpace` allows us to specify in which space the GLM is performed. The default is `nmt`, which means that the workflow will use the highpassed files that were aligned to the `NMT` template space as input to the GLM. This puts all subjects in a common reference space, but it only works if `bids_warp2nmt_workflow.py` has been executed already. The alternative option `native` will use the preprocessed functional timeseries in their functional space. Be careful with this as there is no explicit check for mismatching functional spaces with multiple entries and statistics will be meaningless if not calculated in a common space for all functional runs.    
 * The optional argument `--resultfld` allows you to define the name of the working directory for this analysis. Re-running something with the same name uses existing intermediate results from working directories. Output directories are determined based on the contrast and registration space that are chosen allowing straightforward selection of results for level2 analysis. If you do not include a `--resultfld argument, it will default to the stem of the specified csv-filename.     
@@ -103,7 +118,7 @@ The level1 analysis in `bids_modelfit_level1_workflow.py` performs a GLM analysi
 * Log on to `lisa.surfsara.nl`, go to `NHP-BIDS` directory, and run `sbatch ./code/lisa/modelfit/<modelfit_script.sh>`.    
 <br/>
 
-## 8b. Fitting a model / Statistics: Level2 fixed effects analysis    
+## 9b. Fitting a model / Statistics: Level2 fixed effects analysis    
 A level2 fixed effects analysis can be executed with `./code/bids_modelfit_level2_fixedfx_workflow.py`. This workflow will take the results from level1 analysis and calculate the level2 statistics, which it will output to `./derivatives/modelfit/<contrast>/<registration_space>/level2/<resultfld>/fx/`. Note that this analysis is specific for the `contrast` and `registration space` the level analysis was run with.
 #### Arguments/flags
 * The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above. Here you can again specify a *refsubject* column in the csv. Make sure this is done correctly as it determines which brainmask file will be used in the analysis.
@@ -113,5 +128,5 @@ A level2 fixed effects analysis can be executed with `./code/bids_modelfit_level
 * The optional argument `--MotionOutliers` determines which motion outliers level1 files are used. The default value is `None` which means it ignores the whole mof selection and uses files in `./derivatives/modelfit/<contrast>/<registration_space>/level1/selected/<sub>/<ses>/<run>`. Note that such files are not automatically generated. You can manually select and copy or symlink as desired. If `--MotionOutliers` is specified as `single` or `merged` it will take files from `./derivatives/modelfit/<contrast>/<registration_space>/level1/mo-<motion_outlier_type>/<sub>/<ses/<run>` instead.  
 <br/>
 
-## 9. Visualisation of results   
+## 10. Visualisation of results   
 In general, it is good practice to script your visualisation steps for reproducibility (and speed). We recommend doing this in project-specific github-repositories that house Jupyter notebooks for different visualisation tasks. If you ran the modelfit on warped data, the results will already be in the common template space and you can display it on both the NMT volume, and the corresponding surfaces. You can find all of these on the `VS02` server. Alternatively you may want to display results on the individual anatomy and/or surfaces. In that case, you either use the `manual-mask` anatomicals, or have a look at our [NHP-Freesurfer](https://github.com/VisionandCognition/NHP-Freesurfer) repository with Jupyter notebooks explain how to generate the surfaces from the individual monkey anatomical scans and project statistical result to the surface. For working in surface-space with Python, check out our adaptation of pyCortex called [NHP-pyCortex](https://github.com/VisionandCognition/NHP-pycortex).

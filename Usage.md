@@ -54,7 +54,7 @@ Run `./code/bids_resample_hires_isotropic_workflow.py` if you also want the high
 #### Arguments/flags    
 * The `--proj` flag is mandatory and indicates to which project these files belong. There should be a project folder in `NHP-BIDS/projects` with the same label. This only hold for the `nin-dataprotocol` branch for now but will become the default after testing.     
 * The `--csv` flag is mandatory and should point to the csv-file that is formatted as explained above.    
-* example: `clear && ./code/bids_resample_hiresanat_isotropic_workflow.py --proj <ProjectName> --csv ./code/csv/<SubSesRun.csv> |& tee ./logs/log-resample_hiresanat.txt`
+* example: `clear && ./code/bids_resample_hires_isotropic_workflow.py --proj <ProjectName> --csv ./code/csv/<SubSesRun.csv> |& tee ./logs/log-resample_hiresanat.txt`
 #### LISA (SurfSara)    
 * Log on to `lisa.surfsara.nl`, go to your `NHP-BIDS` directory, and run `sbatch ./code/isoresample/<isoresample_hires_script.sh>`.    
 <br/>  

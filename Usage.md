@@ -73,7 +73,7 @@ This workflow `./code/bids_undistort_workflow.py` takes the 'topup' scans from t
 
 ## 6. Preprocessing (motion correction, fwhm smoothing, etc)     
 This workflow `./code/bids_preprocessing_workflow.py` does non-linear slice-by-slice alignment, alignment to a functional reference, performs motion correction, and some filtering and smoothing.    
-* Data is nonlinearly registered to reference volumes that are located in `NHP-BIDS/reference-vols/sub-<subject>/` (previously `NHP-BIDS/reference-vols/sub-<subject>/`).     
+* Data is nonlinearly registered to reference volumes that are located in `NHP-BIDS/reference-vols/sub-<subject>/`
 * This workflow requires references (& warps) for each subject, saved in subject-specific folders in `reference-vols`. If you work with a new subject, you should create such a folder. In that case you should follow the filename pattern of the existing references and only replace the subject name. The reference-vols files are too large to maintain in the repo, but they can be found on the `VS03-2` server and on [Dropbox](https://www.dropbox.com/sh/ok2kegsarmggkum/AADLX0BtGdcWJ0r2AX3CfGqia?dl=0), including Jupyter notebooks with code that can guide you through the creation process.      
 #### Arguments/flags    
 * The `--proj` flag is mandatory and indicates to which project these files belong. There should be a project folder in `NHP-BIDS/projects` with the same label. This only hold for the `nin-dataprotocol` branch for now but will become the default after testing.     

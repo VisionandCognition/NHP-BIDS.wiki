@@ -5,4 +5,4 @@ See [Install](https://github.com/VisionandCognition/NHP-BIDS/wiki/Installation) 
 See [Usage](https://github.com/VisionandCognition/NHP-BIDS/wiki/Usage) for instructions on how to use these tools.    
 \
 \
-<a href="https://nin.nl/"><img alt="NIN" src="https://nin.nl/wp-content/themes/herseninstituut/dist/images/nin-logo-en.png" height="70"></a> <a href="https://nipype.readthedocs.io/"><img alt="NiPype" src="https://nipype.readthedocs.io/en/latest/_static/nipype-banner-bg.png" height="80"></a>
+<a href="https://nin.nl/"><img alt="NIN" src="https://summerschool.nin.nl/wp-content/uploads/2019/12/NHI_logo_RGB_ENG-1-scaled.jpg" height="80"></a> <a href="https://nipype.readthedocs.io/"><img alt="NiPype" src="https://nipype.readthedocs.io/en/latest/_static/nipype-banner-bg.png" height="80"></a>
